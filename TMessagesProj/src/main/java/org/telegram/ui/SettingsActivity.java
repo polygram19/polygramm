@@ -1,3 +1,4 @@
+import android.content.DialogInterface;
 package org.telegram.ui;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
