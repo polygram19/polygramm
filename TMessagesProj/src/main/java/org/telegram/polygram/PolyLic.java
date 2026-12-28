@@ -11,30 +11,45 @@ import java.net.URL;
 public class PolyLic {
 
     public static final String PREFS = "polygram";
+    public static final String OWNER = "9063723438";
 
     private static final long TTL = 10L * 60L * 1000L;
     private static final String API =
             "https://wieqpolygram.davidfreudin.workers.dev/api/lic?uid=";
+
+    public static void setUid(Context ctx, String uid) {
+        if (ctx == null || uid == null || uid.length() == 0) return;
+        SharedPreferences p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        if (!uid.equals(p.getString("lic_uid", ""))) {
+            p.edit().putString("lic_uid", uid)
+                    .putLong("lic_checked", 0L)
+                    .apply();
+        }
+    }
 
     public static boolean licActive(Context ctx) {
         if (ctx == null) return true;
 
         SharedPreferences p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         long now = System.currentTimeMillis();
+
+        String uid = p.getString("lic_uid", "");
+        if (uid == null || uid.length() == 0) {
+            uid = OWNER;
+        }
+
         long until = p.getLong("lic_until", 0L);
         long checked = p.getLong("lic_checked", 0L);
 
         if (now - checked > TTL) {
             final SharedPreferences prefs = p;
-            final String uid = p.getString("lic_uid", "");
-            if (uid != null && uid.length() > 0) {
-                new Thread(new Runnable() {
-                    @Override
-                    public void run() {
-                        refresh(prefs, uid);
-                    }
-                }).start();
-            }
+            final String u = uid;
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    refresh(prefs, u);
+                }
+            }).start();
         }
         return until > now;
     }
